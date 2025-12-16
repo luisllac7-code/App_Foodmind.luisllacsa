@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "672523775051",
+    "project_id": "flutterapp-2de7f",
+    "storage_bucket": "flutterapp-2de7f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:672523775051:android:559ecfda545ab73e55b1ce",
+        "android_client_info": {
+          "package_name": "com.example.foodmind_integrador"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAFkhptgTtn6_MxE6Zk5HL1Kzm6098k4yc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
