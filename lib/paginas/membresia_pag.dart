@@ -1,229 +1,429 @@
 import 'package:flutter/material.dart';
-import 'payment_pag.dart'; // Asegúrate de importar tu PaymentPage
+import 'payment_pag.dart';
+import 'app_localizations.dart'; 
 
-class MembresiaPage extends StatelessWidget {
+class MembresiaPage extends StatefulWidget {
   const MembresiaPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5FAF6), // verde muy suave tipo Android
-      appBar: AppBar(
-        backgroundColor: Colors.green[700],
-        elevation: 0,
-        centerTitle: true,
-        title: const Text(
-          'FoodMind Premium',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
-            children: [
-              const SizedBox(height: 20),
-
-              // 🧠 Logo
-              Image.asset(
-                'assets/imagenes/logo.png',
-                height: 110,
-              ),
-              const SizedBox(height: 24),
-
-              // 💚 Título
-              const Text(
-                '¡Desbloquea todo tu\nPotencial Nutricional!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.green,
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // 📝 Lista de beneficios
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Benefit(text: 'Planes de comidas personalizados.'),
-                  _Benefit(text: 'Acceso ilimitado a recetas.'),
-                  _Benefit(text: 'Seguimiento de macro y calorías.'),
-                  _Benefit(text: 'Listas de compras inteligentes.'),
-                  _Benefit(text: 'Experiencia SIN PUBLICIDAD.'),
-                ],
-              ),
-
-              const SizedBox(height: 30),
-
-              // 💳 Tarjetas de planes
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  Expanded(
-                    child: _PlanCard(
-                      titulo: "Mensual",
-                      precio: "S/9.90",
-                      detalle: "al Mes",
-                    ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: _PlanCard(
-                      titulo: "Anual",
-                      precio: "S/99.90",
-                      detalle: "al Año",
-                      destacado: true,
-                    ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: _PlanCard(
-                      titulo: "Semestral",
-                      precio: "S/50.90",
-                      detalle: "al Semestre",
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 40),
-
-              // 🧾 Footer
-              const Text(
-                'Cancelar en cualquier momento.',
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'Política de Privacidad  ·  Términos y Condiciones',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  State<MembresiaPage> createState() => _MembresiaPageState();
 }
 
-// ✅ Widget beneficio tipo lista Android
-class _Benefit extends StatelessWidget {
-  final String text;
-  const _Benefit({required this.text});
+class _MembresiaPageState extends State<MembresiaPage> with TickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+  
+  int _selectedPlan = 1;
+
+  final List<Map<String, dynamic>> plans = [
+    {
+      'title': 'Mensual',
+      'price': '9.90',
+      'popular': false,
+      'savings': null,
+      'features': ['Flexibilidad total', 'Sin compromiso'],
+    },
+    {
+      'title': 'Anual',
+      'price': '99.90',
+      'popular': true,
+      'savings': 'Ahorra S/18.90',
+      'features': ['Mejor costo-beneficio', 'Ahorro garantizado', 'Acceso prioritario'],
+    },
+    {
+      'title': 'Semestral',
+      'price': '50.90',
+      'popular': false,
+      'savings': 'Ahorra S/8.50',
+      'features': ['Balance perfecto', 'Plan intermedio'],
+    },
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
+    
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+    );
+    
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '• ',
-            style: TextStyle(color: Colors.green, fontSize: 18),
+    final teal = const Color(0xFF00897B);
+
+    return Scaffold(
+      backgroundColor: Colors.grey.shade50,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 200,
+            floating: true,
+            pinned: true,
+            backgroundColor: Colors.white,
+            foregroundColor: teal,
+            elevation: 0,
+            flexibleSpace: FlexibleSpaceBar(
+              title: Text(
+                AppLocalizations.of(context).translate('premium_title'),
+                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87, fontSize: 18),
+              ),
+              centerTitle: true,
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Colors.teal.shade50, Colors.teal.shade100.withOpacity(0.3)],
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        FadeTransition(
+                          opacity: _fadeAnimation,
+                          child: Image.asset('assets/imagenes/logo.png', height: 70, width: 70),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(fontSize: 15),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeader(),
+                      const SizedBox(height: 12),
+                      // 🔥 TIRA ESTÁTICA (Sin animación, sin movimiento)
+                      _buildOfferBanner(),
+                      const SizedBox(height: 24),
+                      _buildBenefits(teal),
+                      const SizedBox(height: 32),
+                      _buildPlansSection(teal),
+                      const SizedBox(height: 24),
+                      _buildFooter(),
+                    ],
+                  ),
+                ),
+              ]),
             ),
           ),
         ],
       ),
     );
   }
-}
 
-// 💳 Tarjeta de plan tipo Android (Material Design)
-class _PlanCard extends StatelessWidget {
-  final String titulo;
-  final String precio;
-  final String detalle;
-  final bool destacado;
-
-  const _PlanCard({
-    required this.titulo,
-    required this.precio,
-    required this.detalle,
-    this.destacado = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      elevation: destacado ? 6 : 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: destacado
-            ? const BorderSide(color: Colors.green, width: 2)
-            : BorderSide.none,
+  // 🔥 TIRA ESTÁTICA (Ahora es fija y no se mueve)
+  Widget _buildOfferBanner() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFFD700), Color(0xFFFFA000), Color(0xFFFFD700)],
+        ),
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: [
+          BoxShadow(color: Colors.amber.withOpacity(0.3), blurRadius: 10, offset: const Offset(0, 2)),
+        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-        child: Column(
-          children: [
-            Text(
-              titulo,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: destacado ? Colors.green : Colors.black,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              precio,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(
-              detalle,
-              style: const TextStyle(color: Colors.grey, fontSize: 13),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              ),
-              onPressed: () {
-                // Convertimos el precio a double
-                double price =
-                    double.tryParse(precio.replaceAll(RegExp(r'[^\d.]'), '')) ??
-                        0.0;
+      child: const Center(
+        child: Text(
+          ' 🔥 ¡APROVECHA LAS OFERTAS! 🔥 ',
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+            fontSize: 14,
+            letterSpacing: 1.5,
+          ),
+        ),
+      ),
+    );
+  }
 
-                // Navegamos a PaymentPage
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => PaymentPage(
-                      plan: titulo,
-                      price: price,
-                    ),
-                  ),
-                );
-              },
-              child: const Text("Seleccionar"),
+  Widget _buildHeader() {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.stars_rounded, color: Color(0xFF00897B), size: 28),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  AppLocalizations.of(context).translate('unlock_potential'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black87, letterSpacing: -0.5),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              AppLocalizations.of(context).translate('choose_plan'),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBenefits(Color teal) {
+    final benefits = [
+      AppLocalizations.of(context).translate('custom_plans'),
+      AppLocalizations.of(context).translate('premium_recipes'),
+      AppLocalizations.of(context).translate('macro_tracking'),
+      AppLocalizations.of(context).translate('shopping_lists'),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.08), blurRadius: 20, offset: const Offset(0, 4))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.verified_rounded, color: teal, size: 22),
+              const SizedBox(width: 8),
+              Text(
+                AppLocalizations.of(context).translate('premium_benefits'),
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: benefits.map((text) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.check_circle_rounded, color: teal, size: 16),
+                  const SizedBox(width: 12),
+                  Text(text, style: const TextStyle(fontSize: 14, color: Colors.black87)),
+                ],
+              ),
+            )).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlansSection(Color teal) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.credit_card_rounded, color: Color(0xFF00897B), size: 22),
+            const SizedBox(width: 8),
+            Text(
+              AppLocalizations.of(context).translate('choose_plan_label'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: List.generate(plans.length, (index) {
+            final plan = plans[index];
+            final isSelected = _selectedPlan == index;
+            return Expanded(
+              child: GestureDetector(
+                onTap: () {
+                  setState(() => _selectedPlan = index);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  margin: EdgeInsets.only(right: index < 2 ? 8 : 0),
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: teal,
+                      width: 1.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(color: Colors.grey.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 2)),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: teal.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.star_rounded,
+                          color: Color(0xFF00897B),
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        plan['title'] as String,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      if (plan['popular'] as bool) ...[
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFC107),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            AppLocalizations.of(context).translate('most_popular'),
+                            style: const TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.black87),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 4),
+                      Text(
+                        'S/${plan['price']}',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      if (plan['savings'] != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          plan['savings'] as String,
+                          style: TextStyle(fontSize: 8, color: Colors.green.shade700),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 32,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => PaymentPage(
+                                  plan: plan['title']!,
+                                  price: double.parse(plan['price']!),
+                                ),
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: isSelected ? teal : Colors.grey.shade200,
+                            foregroundColor: isSelected ? Colors.white : Colors.black87,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text(
+                            isSelected 
+                              ? AppLocalizations.of(context).translate('choose')
+                              : AppLocalizations.of(context).translate('select'),
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFooter() {
+    return Column(
+      children: [
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 16,
+          runSpacing: 8,
+          children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.security_rounded, size: 16, color: Colors.grey.shade500),
+              const SizedBox(width: 6),
+              Text(
+                AppLocalizations.of(context).translate('secure_payment'),
+                style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+              ),
+            ]),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.sync_rounded, size: 16, color: Colors.grey.shade500),
+              const SizedBox(width: 6),
+              Text(
+                AppLocalizations.of(context).translate('easy_cancel'),
+                style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+              ),
+            ]),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          AppLocalizations.of(context).translate('privacy_policy'),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          AppLocalizations.of(context).translate('cancel_anytime'),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.grey.shade400, fontSize: 12),
+        ),
+      ],
     );
   }
 }
